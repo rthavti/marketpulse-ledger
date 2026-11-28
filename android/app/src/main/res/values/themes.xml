@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Rambo" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/rambo_bg</item>
+        <item name="android:statusBarColor">@color/rambo_bg</item>
+        <item name="android:navigationBarColor">@color/rambo_bg</item>
+    </style>
+</resources>
