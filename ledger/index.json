@@ -1,0 +1,18 @@
+{
+ "mp_version": "1",
+ "count": 1,
+ "entries": [
+  {
+   "type": "PREVIEW",
+   "trade_date": "2026-11-30",
+   "run_ist": "2026-11-29 00:10",
+   "path": "ledger/entries/2026-11-30/PREVIEW-0010.json",
+   "summary": "Mildly negative Monday expected: oil, the rupee and RBI-week caution outweigh FII buying; Nifty seen -0.31% to about 25,527 at low confidence because GIFT Nifty and US Friday data are stale.",
+   "confidence": 33,
+   "nifty_pred_close": 25526.8,
+   "nifty_now": null,
+   "grade": null,
+   "score": null
+  }
+ ]
+}
