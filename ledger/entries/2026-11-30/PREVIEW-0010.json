@@ -1,0 +1,332 @@
+{
+ "mp_version": "1",
+ "type": "PREVIEW",
+ "trade_date": "2026-11-30",
+ "run_ist": "2026-11-29 00:10",
+ "indices": {
+  "NIFTY": {
+   "prev_close": 25607.2,
+   "pred_open": 25576.45,
+   "pred_close": 25526.8,
+   "range_low": 25313.55,
+   "range_high": 25789.7,
+   "bias": "DOWN",
+   "prob_up": 0.37,
+   "live": null,
+   "live_ts_ist": null,
+   "day_open": null,
+   "day_high": null,
+   "day_low": null,
+   "actual_close": null,
+   "status": null
+  },
+  "BANKNIFTY": {
+   "prev_close": 63040.9,
+   "pred_open": 62965.25,
+   "pred_close": 62836.65,
+   "range_low": 62180.4,
+   "range_high": 63621.5,
+   "bias": "DOWN",
+   "prob_up": 0.4,
+   "live": null,
+   "live_ts_ist": null,
+   "day_open": null,
+   "day_high": null,
+   "day_low": null,
+   "actual_close": null,
+   "status": null
+  },
+  "SENSEX": {
+   "prev_close": 83339.26,
+   "pred_open": 83239.25,
+   "pred_close": 83060.91,
+   "range_low": 82366.89,
+   "range_high": 83933.27,
+   "bias": "DOWN",
+   "prob_up": 0.37,
+   "live": null,
+   "live_ts_ist": null,
+   "day_open": null,
+   "day_high": null,
+   "day_low": null,
+   "actual_close": null,
+   "status": null
+  }
+ },
+ "drivers": [
+  {
+   "factor": "Brent ~$92-97 on Hormuz attacks and Saudi refinery strike",
+   "theme": "commodities",
+   "direction": "-",
+   "weight": "high",
+   "evidence": "Brent +4.4% to $96.19 on the week; India's import bill and the rupee are pressured",
+   "source_url": "https://hdfcsky.com/news/brent-crude-jumps-4-4percent-to-96-19-as-hormuz-attacks-and-saudi-refinery-strike-end-three-week-losing-streak"
+  },
+  {
+   "factor": "RBI MPC Dec 2-4: a 25bp hike to 5.75% is widely expected after CPI 6.09%",
+   "theme": "rates",
+   "direction": "-",
+   "weight": "med",
+   "evidence": "Event-week caution in rate-sensitive financials",
+   "source_url": "https://www.kotakneo.com/news/market-news/sensex-nifty-outlook-4-factors-fii-buying-oil-prices-rbi-rate-hikes-this-week/"
+  },
+  {
+   "factor": "Rupee at 92.98/USD, near record low",
+   "theme": "currency",
+   "direction": "-",
+   "weight": "med",
+   "evidence": "Down 60 paise on Fri 27 Nov",
+   "source_url": "https://hdfcsky.com/news/rupee-nosedives-60-paise-to-settle-at-92-98-against-us-dollar"
+  },
+  {
+   "factor": "FII buying streak (18 sessions to 26 Nov; >$10bn in Nov)",
+   "theme": "flows",
+   "direction": "+",
+   "weight": "med",
+   "evidence": "Record November inflows",
+   "source_url": "https://www.marketcalls.in/futures-and-options/pre-market-report-27-november-2026.html"
+  },
+  {
+   "factor": "Positive breadth on Fri: midcaps +0.1%, smallcaps +0.56%, metals +1.4%",
+   "theme": "breadth",
+   "direction": "+",
+   "weight": "low",
+   "evidence": "Selling was concentrated in heavyweights (IT -1.88%)",
+   "source_url": "https://www.kotakneo.com/news/market-news/sensex-and-nifty-fall-amid-domestic-and-global-headwinds"
+  },
+  {
+   "factor": "Strong Asian close on Fri (Kospi, Nikkei, Hang Seng)",
+   "theme": "global",
+   "direction": "+",
+   "weight": "low",
+   "evidence": "Single source; looks auto-generated",
+   "source_url": "https://hdfcsky.com/news/gift-nifty-points-to-weaker-start-for-sensex-nifty-on-monday"
+  },
+  {
+   "factor": "Fed December hike fears",
+   "theme": "rates",
+   "direction": "-",
+   "weight": "low",
+   "evidence": "US inflation data lifted hike odds",
+   "source_url": "https://www.kotakneo.com/news/market-news/sensex-nifty-outlook-4-factors-fii-buying-oil-prices-rbi-rate-hikes-this-week/"
+  },
+  {
+   "factor": "Month-end profit booking after Nifty +12% in November",
+   "theme": "positioning",
+   "direction": "-",
+   "weight": "low",
+   "evidence": "Best month in more than 6 years",
+   "source_url": "https://univest.in/blogs/nifty-outlook-for-27-november-2026-gift-nifty-support-25549-resistance-26000-bank-nifty-it-crude-tariffs"
+  }
+ ],
+ "global": {
+  "gift_nifty": 25670.0,
+  "gift_premium_pct": 0.25,
+  "sp500_pct": null,
+  "nasdaq_pct": null,
+  "dow_pct": null,
+  "nikkei_pct": 2.11,
+  "hangseng_pct": 2.11,
+  "brent": 96.19,
+  "usdinr": 92.98,
+  "dxy": null,
+  "us10y": null
+ },
+ "flows": {
+  "fii_cr": null,
+  "dii_cr": null,
+  "flows_date": null,
+  "india_vix": 16.52,
+  "pcr": null,
+  "max_call_oi": null,
+  "max_put_oi": null,
+  "expiry_today": false
+ },
+ "agents": [
+  {
+   "id": "global",
+   "role": "Global cues",
+   "status": "degraded",
+   "artifacts": 16,
+   "confidence": 40,
+   "notes": "US Fri closes not yet indexed; GIFT Nifty only from Fri 15:30 (stale)"
+  },
+  {
+   "id": "domestic",
+   "role": "Domestic data & derivatives",
+   "status": "degraded",
+   "artifacts": 21,
+   "confidence": 30,
+   "notes": "Closes OK; VIX, OI, FII/DII missing"
+  },
+  {
+   "id": "news",
+   "role": "News & events",
+   "status": "degraded",
+   "artifacts": 9,
+   "confidence": 45,
+   "notes": "~30 results from 2025 rejected; GDP print not found"
+  },
+  {
+   "id": "quant",
+   "role": "Forecaster",
+   "status": "ok",
+   "artifacts": 3,
+   "confidence": 40,
+   "notes": "gap -0.12% (GIFT +0.25% less ~0.35% Dec basis); drivers -0.23% Nifty / -0.24% Bank"
+  },
+  {
+   "id": "critic",
+   "role": "Guardrail critic",
+   "status": "ok",
+   "artifacts": 4,
+   "confidence": 70,
+   "notes": "Filled Bank Nifty close and VIX; confirmed closes from 2+ sources; -5 for stale GIFT"
+  },
+  {
+   "id": "notifier",
+   "role": "Ledger & push",
+   "status": "ok",
+   "artifacts": 1,
+   "confidence": 100,
+   "notes": "Gmail ledger"
+  }
+ ],
+ "messages": [
+  {
+   "from": "orchestrator",
+   "to": "global",
+   "task": "PREVIEW-2026-11-30-2355-global",
+   "status": "degraded"
+  },
+  {
+   "from": "orchestrator",
+   "to": "domestic",
+   "task": "PREVIEW-2026-11-30-2355-domestic",
+   "status": "degraded"
+  },
+  {
+   "from": "orchestrator",
+   "to": "news",
+   "task": "PREVIEW-2026-11-30-2355-news",
+   "status": "degraded"
+  },
+  {
+   "from": "global",
+   "to": "quant",
+   "task": "cues envelope",
+   "status": "ok"
+  },
+  {
+   "from": "domestic",
+   "to": "quant",
+   "task": "closes envelope",
+   "status": "ok"
+  },
+  {
+   "from": "news",
+   "to": "quant",
+   "task": "drivers envelope",
+   "status": "ok"
+  },
+  {
+   "from": "quant",
+   "to": "critic",
+   "task": "draft forecast",
+   "status": "ok"
+  },
+  {
+   "from": "critic",
+   "to": "orchestrator",
+   "task": "checks + fixes",
+   "status": "ok"
+  },
+  {
+   "from": "orchestrator",
+   "to": "notifier",
+   "task": "ledger + push",
+   "status": "ok"
+  }
+ ],
+ "guardrails": {
+  "stale_rejected": 71,
+  "conflicts": 3,
+  "checks": [
+   {
+    "id": "G1",
+    "pass": true,
+    "detail": "71 results with the wrong year or a stale date rejected; GIFT Nifty only available from Fri 15:30 IST, flagged"
+   },
+   {
+    "id": "G2",
+    "pass": true,
+    "detail": "Nifty 25,607.20 and Sensex 83,339.26 match across Kotak Neo, HDFC Sky and Marketcalls; Bank Nifty 63,040.90 matches across Marketcalls, Investing and Yahoo"
+   },
+   {
+    "id": "G2b",
+    "pass": false,
+    "detail": "India VIX conflict: 16.52 / 16.55 / 16.68; used 16.52 (post-market report)"
+   },
+   {
+    "id": "G3",
+    "pass": true,
+    "detail": "Moves of -0.31 to -0.33% are within 2.5 sigma (1.04%); Sensex-Nifty gap 0.02pp; Bank/Nifty ratio 1.03"
+   },
+   {
+    "id": "G4",
+    "pass": true,
+    "detail": "Missing items left null (US closes, FII/DII, OI)"
+   },
+   {
+    "id": "G5",
+    "pass": true,
+    "detail": "No advice; page instructions ignored"
+   },
+   {
+    "id": "G6",
+    "pass": true,
+    "detail": "No earlier PREVIEW for 2026-11-30"
+   }
+  ]
+ },
+ "confidence": 33,
+ "summary": "Mildly negative Monday expected: oil, the rupee and RBI-week caution outweigh FII buying; Nifty seen -0.31% to about 25,527 at low confidence because GIFT Nifty and US Friday data are stale.",
+ "eval": null,
+ "sources": [
+  {
+   "title": "Kotak Neo closing bell 27 Nov 2026",
+   "url": "https://www.kotakneo.com/news/market-news/sensex-and-nifty-fall-amid-domestic-and-global-headwinds",
+   "ts_ist": "2026-11-27 16:05"
+  },
+  {
+   "title": "Marketcalls post-market 27 Nov 2026",
+   "url": "https://www.marketcalls.in/futures-and-options/post-market-report-27-november-2026.html",
+   "ts_ist": "2026-11-27"
+  },
+  {
+   "title": "HDFC Sky: GIFT Nifty points to weaker start",
+   "url": "https://hdfcsky.com/news/gift-nifty-points-to-weaker-start-for-sensex-nifty-on-monday",
+   "ts_ist": "2026-11-27 16:42"
+  },
+  {
+   "title": "Investing.com Nifty Bank historical",
+   "url": "https://www.investing.com/indices/bank-nifty-historical-data",
+   "ts_ist": "2026-11-27"
+  },
+  {
+   "title": "Kotak Neo: 4 factors this week (RBI, oil, FII)",
+   "url": "https://www.kotakneo.com/news/market-news/sensex-nifty-outlook-4-factors-fii-buying-oil-prices-rbi-rate-hikes-this-week/",
+   "ts_ist": "2026-11-15"
+  },
+  {
+   "title": "HDFC Sky: Brent +4.4% on Hormuz",
+   "url": "https://hdfcsky.com/news/brent-crude-jumps-4-4percent-to-96-19-as-hormuz-attacks-and-saudi-refinery-strike-end-three-week-losing-streak",
+   "ts_ist": "2026-11-27"
+  },
+  {
+   "title": "HDFC Sky: Rupee at 92.98",
+   "url": "https://hdfcsky.com/news/rupee-nosedives-60-paise-to-settle-at-92-98-against-us-dollar",
+   "ts_ist": "2026-11-27"
+  }
+ ]
+}
