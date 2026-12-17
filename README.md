@@ -11,6 +11,7 @@ Shared data store for **MarketPulse**, a multi-agent system that forecasts NIFTY
 - `ledger/index.json` lists the newest 400 entries (the app reads this first).
 - `ledger/entries/<trade_date>/<TYPE>-<HHMM>.json` holds the full entries (mp v1 schema, see `tools/mp_ledger.py`).
 - `tools/mp_ledger.py add entry.json` validates guardrail G3 and the schema, stores the entry and rebuilds the index.
+- `MarketPulse/` holds the pre-open direction model (UP / DOWN / SIDEWAYS with calibrated confidence), its walk-forward backtest and the daily scorecard. See `MarketPulse/README.md`.
 - `android/` holds the Rambo Android app. GitHub Actions builds it and publishes the APK as a Release.
 
 Analysis only. Not investment advice.

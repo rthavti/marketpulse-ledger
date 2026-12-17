@@ -1,0 +1,73 @@
+name: MarketPulse daily
+
+# Pre-open (08:00 IST): retrain if the model is 7+ days old (so weekly),
+# then log the day's UP / DOWN / SIDEWAYS calls to MarketPulse/scorecard.
+# After close (16:30 IST): score the morning's calls against the close and
+# update the running hit rate. GitHub cron is UTC and can start late; the
+# pre-open slot leaves an hour of slack before 09:10 IST.
+# NSE holidays: the call is still logged, and the after-close run marks it
+# "no_session" once the next close appears, so it never counts as a miss.
+on:
+  schedule:
+    - cron: "30 2 * * 1-5"   # 08:00 IST, Mon-Fri
+    - cron: "0 11 * * 1-5"   # 16:30 IST, Mon-Fri
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "preopen or postclose"
+        required: true
+        default: preopen
+        type: choice
+        options: [preopen, postclose]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: marketpulse-daily
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: MarketPulse
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: MarketPulse/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Pick mode
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then m="${{ inputs.mode }}";
+          elif [ "${{ github.event.schedule }}" = "30 2 * * 1-5" ]; then m=preopen; else m=postclose; fi
+          echo "mode=$m" >> "$GITHUB_OUTPUT"
+      - name: Download prices
+        run: python -m marketpulse fetch
+      - name: Pre-open calls
+        if: steps.mode.outputs.mode == 'preopen'
+        run: |
+          python -m marketpulse train
+          python -m marketpulse predict | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: After-close scoring
+        if: steps.mode.outputs.mode == 'postclose'
+        run: python -m marketpulse postclose | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit scorecard
+        working-directory: .
+        run: |
+          git config user.name "marketpulse-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add MarketPulse/scorecard MarketPulse/models/state.json MarketPulse/reports/latest_calls.json MarketPulse/reports/scorecard_summary.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Nothing to commit"; exit 0; fi
+          git commit -m "MarketPulse ${{ steps.mode.outputs.mode }} $(TZ=Asia/Kolkata date +%F)"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

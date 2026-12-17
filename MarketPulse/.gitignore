@@ -1,0 +1,4 @@
+data/cache/
+reports/backtest_predictions_*.csv
+.pytest_cache/
+__pycache__/
