@@ -1,0 +1,47 @@
+name: MarketPulse backtest
+
+# Runs the tests and the full walk-forward backtest on real Yahoo Finance
+# data, then makes a sample call for the next trading day. Results show in
+# the run summary and as a downloadable artifact. Nothing is committed.
+on:
+  pull_request:
+    paths: ["MarketPulse/**", ".github/workflows/marketpulse-*.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: MarketPulse
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: MarketPulse/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Tests
+        run: python -m pytest -q
+      - name: Download prices
+        run: python -m marketpulse fetch
+      - name: Walk-forward backtest
+        run: python -m marketpulse backtest 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Sample call for the next trading day (not logged)
+        run: |
+          {
+            echo '## Sample pre-open call'
+            echo '```'
+            python -m marketpulse predict --no-log
+            echo '```'
+          } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: marketpulse-backtest
+          path: MarketPulse/reports/
