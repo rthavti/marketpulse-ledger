@@ -13,13 +13,13 @@ import pandas as pd
 
 from .config import CLASSES, DOWN, NO_CALL, SIDEWAYS, UP, Config
 from .features import build_features, daily_returns, labels
-from .model import DirectionModel, to_call
+from .model import DirectionModel, apply_conflict_haircut, to_call
 
 CORE = ["ret1", "ret5", "ret20", "vol60"]
 
 
-def dataset(name: str, data: dict, cfg: Config, flows=None):
-    X = build_features(name, data, flows)
+def dataset(name: str, data: dict, cfg: Config, flows=None, gift=None):
+    X = build_features(name, data, flows, gift=gift)
     y = labels(data[name], cfg)
     ret = daily_returns(data[name])
     keep = X[CORE].notna().all(axis=1) & y.notna() & (X.index >= pd.Timestamp(cfg.start))
@@ -27,17 +27,20 @@ def dataset(name: str, data: dict, cfg: Config, flows=None):
 
 
 def walk_forward(X: pd.DataFrame, y: pd.Series, cfg: Config) -> pd.DataFrame:
-    rows = []
+    rows, flags = [], []
     n = len(X)
     for start in range(cfg.min_train_days, n, cfg.refit_every):
         lo = 0 if cfg.train_window is None else max(0, start - cfg.train_window)
         model = DirectionModel(cfg).fit(X.iloc[lo:start], y.iloc[lo:start])
         test = X.iloc[start:start + cfg.refit_every]
-        rows.append(model.predict_proba(test))
+        p, flag = apply_conflict_haircut(model.predict_proba(test), test, cfg)
+        rows.append(p)
+        flags.append(flag)
     if not rows:
         return pd.DataFrame(columns=CLASSES)
     proba = pd.concat(rows)
     out = proba.add_prefix("p_")
+    out["us_crude_conflict"] = pd.concat(flags)
     out = out.join(to_call(proba, cfg.call_threshold))
     out["actual"] = y.reindex(out.index)
     return out
@@ -110,13 +113,20 @@ def summarise(preds: pd.DataFrame, ret: pd.Series, y_all: pd.Series,
             "actual_hit_rate": round(float((g["top_class"] == g["actual"]).mean()), 3),
         })
     res["calibration"] = calib
+    if "us_crude_conflict" in preds:
+        c = preds["us_crude_conflict"].astype(bool)
+        res["us_crude_conflict_days"] = {
+            "days": int(c.sum()),
+            "top_pick_hit_rate": round(float((preds.loc[c, "top_class"] == actual[c]).mean()), 3) if c.any() else None,
+            "up_share_actual": round(float((actual[c] == UP).mean()), 3) if c.any() else None,
+        }
     return res
 
 
-def run(data: dict, cfg: Config, indices, flows=None) -> tuple[dict, dict]:
+def run(data: dict, cfg: Config, indices, flows=None, gifts=None) -> tuple[dict, dict]:
     summaries, preds_all = {}, {}
     for name in indices:
-        X, y, ret = dataset(name, data, cfg, flows)
+        X, y, ret = dataset(name, data, cfg, flows, (gifts or {}).get(name))
         preds = walk_forward(X, y, cfg)
         preds["ret"] = ret.reindex(preds.index)
         preds_all[name] = preds
@@ -163,5 +173,9 @@ def format_report(summaries: dict, cfg: Config) -> str:
                   "| Top probability | Days | Mean predicted | Actually right |", "|---|---|---|---|"]
         for c in s["calibration"]:
             lines.append(f"| {c['bin']} | {c['days']} | {c['mean_predicted']:.1%} | {c['actual_hit_rate']:.1%} |")
+        cd = s.get("us_crude_conflict_days")
+        if cd and cd["days"]:
+            lines += ["", f"US-up-but-crude-up days (confidence cut by {cfg.conflict_haircut:.0%}): {cd['days']}; "
+                      f"top pick right {cd['top_pick_hit_rate']:.1%}, index actually closed UP on {cd['up_share_actual']:.1%}."]
         lines.append("")
     return "\n".join(lines)

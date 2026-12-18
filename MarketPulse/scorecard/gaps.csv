@@ -1,0 +1,2 @@
+trade_date,index,prev_close,implied_open,implied_gap_pts,implied_gap_pct,actual_open,actual_gap_pts,actual_gap_pct,miss_pts,reversal,source,note
+2026-12-18,NIFTY,,,59.0,,,-66.0,,-125.0,True,9 AM brief (GIFT Nifty 25766 at 08:30 IST) and Raj on the call,Expected gap-up after S&P +3.2% and Nasdaq +4%; Brent bounced to about 86-89 USD and BoJ decision and RBI minutes due; Nifty opened about 66 down. Points approximate; post-close run replaces actual with the exchange open.

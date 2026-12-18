@@ -37,7 +37,8 @@ python -m marketpulse backtest     # walk-forward backtest -> reports/backtest_s
 python -m marketpulse train        # retrain if the model is 7+ days old (--force to retrain now)
 python -m marketpulse predict      # today's pre-open calls, logged to scorecard/calls.csv
 python -m marketpulse postclose    # after 15:30 IST: score today's calls, print the running hit rate
-python -m marketpulse scorecard    # print the running scorecard
+python -m marketpulse scorecard    # print the running scorecard and the gap log summary
+python -m marketpulse gapcheck --date 2026-12-19 --implied-open 25800   # before 09:15: log GIFT Nifty's implied open
 ```
 
 Add `--synthetic` to any command to run on generated data without network (it only tests the code).
@@ -51,6 +52,15 @@ Useful options: `--call-threshold 0.7`, `--band-pct 0.3`, `--model gbm`, `--refi
 | 16:30 | `fetch`, `postclose` | Scores the calls against the close, updates `scorecard/calls.csv` and `reports/scorecard_summary.json` |
 
 "Retraining" moves the model's training cut-off forward (recorded in `models/state.json`); the model itself is rebuilt from that cut-off each run, so no binary model files live in git. Retraining weekly rather than daily avoids chasing one day's noise; change it with `--retrain-every-days`.
+
+## Gap reversals (learning from 18 Dec 2026)
+
+On 18 Dec 2026 GIFT Nifty implied a gap-up of about +59 points after a strong US session (S&P 500 +3.2%, Nasdaq above +4%), but Nifty opened about 66 points down. Brent had bounced overnight and the BoJ decision was due. That day is the first row of `scorecard/gaps.csv`. It is not in `calls.csv`, because the model made no call that day.
+
+Two things came out of it:
+
+* **Gap log and GIFT input.** `gapcheck` records GIFT Nifty's implied open before 09:15; the post-close run fills in the exchange's actual open and marks the day a reversal when the two point opposite ways. Logged implied gaps become the model input `gift_gap`, so the model learns how far to trust GIFT Nifty as rows build up. GIFT Nifty has no free history, so this input is only as good as the days you log.
+* **Crude-versus-US guard.** When the S&P 500 closed up 1%+ and Brent also rose 1%+ over the same session, every probability is pulled 35% of the way toward one third each, so far fewer of those days clear the 70% bar. It is a rule, not learned; the backtest reports how many such days there were and how the model did on them, so you can judge it. Tune with `--conflict-haircut` (0 turns it off), `--conflict-us-min`, `--conflict-crude-min`. The overlap of the two moves is also a model input (`us_crude_conflict`).
 
 ## GitHub Actions
 
@@ -68,6 +78,7 @@ marketpulse/features.py   pre-open features and labels (no look-ahead)
 marketpulse/model.py      calibrated classifier, NO CALL below threshold
 marketpulse/backtest.py   walk-forward backtest, baselines, calibration table
 marketpulse/scorecard.py  daily call log, settlement, running hit rate
+marketpulse/gaps.py       GIFT Nifty implied open vs actual open, gap reversals
 marketpulse/cli.py        commands above
 tests/                    look-ahead, labelling, walk-forward, scorecard, end-to-end
 ```

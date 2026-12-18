@@ -76,3 +76,22 @@ def to_call(proba: pd.DataFrame, threshold: float) -> pd.DataFrame:
     top_p = proba.max(axis=1)
     call = np.where(top_p >= threshold, top, NO_CALL)
     return pd.DataFrame({"top_class": top, "top_prob": top_p, "call": call}, index=proba.index)
+
+
+def conflict_mask(X: pd.DataFrame, cfg: Config) -> pd.Series:
+    """Days where the US closed strongly up but Brent also rose overnight."""
+    if "spx_ret1" not in X or "brent_ret1" not in X:
+        return pd.Series(False, index=X.index)
+    return (X["spx_ret1"] >= cfg.conflict_us_min) & (X["brent_ret1"] >= cfg.conflict_crude_min)
+
+
+def apply_conflict_haircut(proba: pd.DataFrame, X: pd.DataFrame, cfg: Config) -> tuple[pd.DataFrame, pd.Series]:
+    """Pull probabilities toward 1/3 each on conflict days, so fewer of them
+    clear the call threshold. A rule, not learned; the backtest shows its effect."""
+    mask = conflict_mask(X, cfg).reindex(proba.index).fillna(False).astype(bool)
+    if cfg.conflict_haircut <= 0 or not mask.any():
+        return proba, mask
+    out = proba.copy()
+    u = 1.0 / proba.shape[1]
+    out.loc[mask] = u + (proba.loc[mask] - u) * (1 - cfg.conflict_haircut)
+    return out, mask

@@ -164,3 +164,57 @@ def test_cli_end_to_end_synthetic(tmp_path, capsys):
     # A second train inside the retrain window is skipped.
     assert main(["train", "--synthetic", "--root", root, "--indices", "NIFTY"]) == 0
     assert "Not retraining" in capsys.readouterr().out
+
+
+# ------------------------------------------------- gap reversal (18 Dec 2026)
+
+from marketpulse import gaps as gp
+from marketpulse.model import apply_conflict_haircut, conflict_mask
+
+
+def test_gap_log_points_only_reversal(tmp_path):
+    path = tmp_path / "gaps.csv"
+    row = gp.record(path, trade_date="2026-12-18", index="NIFTY", implied_gap_pts=59, actual_gap_pts=-66)
+    assert row["reversal"] == "True" and row["miss_pts"] == -125
+    assert gp.summary(path) == {"days": 1, "reversals": 1, "mean_abs_miss_pts": 125.0}
+
+
+def test_gap_log_fills_actual_open_from_prices(tmp_path):
+    path = tmp_path / "gaps.csv"
+    gp.record(path, trade_date="2026-12-18", index="NIFTY", implied_open=25800.0)
+    px = pd.DataFrame({"Open": [25690.0, 25634.0], "High": np.nan, "Low": np.nan, "Close": [25700.0, 25650.0]},
+                      index=pd.to_datetime(["2026-12-17", "2026-12-18"]))
+    df = gp.fill_actual_opens(path, {"NIFTY": px}).iloc[0]
+    assert df["prev_close"] == 25700 and df["implied_gap_pts"] == 100 and df["actual_gap_pts"] == -66
+    assert df["reversal"] == "True"
+    s = gp.implied_gap_series(path, "NIFTY")
+    assert s.loc["2026-12-18"] == pytest.approx(100 / 25700, rel=1e-4)
+
+
+def test_gift_gap_is_same_day_feature(data):
+    T = data["NIFTY"].index[900]
+    gift = pd.Series([0.004], index=[T])
+    X = build_features("NIFTY", data, gift=gift)
+    assert X.loc[T, "gift_gap"] == pytest.approx(0.004)
+    assert X["gift_gap"].notna().sum() == 1
+
+
+def test_conflict_haircut_cuts_confidence():
+    cfg = Config(conflict_haircut=0.5)
+    X = pd.DataFrame({"spx_ret1": [0.032, 0.032, -0.01], "brent_ret1": [0.02, -0.01, 0.03]})
+    proba = pd.DataFrame([[0.1, 0.1, 0.8]] * 3, columns=CLASSES)
+    out, mask = apply_conflict_haircut(proba, X, cfg)
+    assert list(mask) == [True, False, False]
+    assert out.iloc[0]["UP"] < 0.7 < out.iloc[1]["UP"]          # the 80% call drops below 70%
+    assert np.allclose(out.sum(axis=1), 1.0)
+    assert to_call(out, 0.7).iloc[0]["call"] == NO_CALL
+    assert not conflict_mask(X, Config(conflict_haircut=0)).empty
+    off, _ = apply_conflict_haircut(proba, X, Config(conflict_haircut=0))
+    pd.testing.assert_frame_equal(off, proba)
+
+
+def test_backtest_reports_conflict_days(data):
+    cfg = Config(min_train_days=600, refit_every=50, conflict_us_min=0.005, conflict_crude_min=0.005)
+    s, preds = bt.run(data, cfg, ["NIFTY"])
+    assert "us_crude_conflict" in preds["NIFTY"]
+    assert s["NIFTY"]["us_crude_conflict_days"]["days"] > 0

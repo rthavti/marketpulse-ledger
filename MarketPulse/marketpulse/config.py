@@ -64,6 +64,14 @@ class Config:
     refit_every: int = 5  # retrain every 5 trading days, like production
     train_window: int | None = None  # None = expanding window
 
+    # Gap-reversal guard. When the US closed strongly up but Brent also rose
+    # overnight (the 18 Dec 2026 setup: Nasdaq +4%, crude bouncing, Nifty
+    # opened down instead of the gap-up GIFT Nifty implied), the call's
+    # confidence is pulled toward "don't know" by conflict_haircut.
+    conflict_us_min: float = 0.010      # S&P 500 previous-session return
+    conflict_crude_min: float = 0.010   # Brent return over the same session
+    conflict_haircut: float = 0.35      # 0 = off, 1 = all the way to 1/3 each
+
     # Production retraining: retrain when the saved model is older than this.
     retrain_every_days: int = 7
 

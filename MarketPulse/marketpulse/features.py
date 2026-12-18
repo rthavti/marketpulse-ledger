@@ -64,7 +64,7 @@ def make_targets(index_df: pd.DataFrame, next_day: pd.Timestamp | None = None) -
 
 
 def build_features(name: str, data: dict[str, pd.DataFrame], flows: pd.DataFrame | None = None,
-                   next_day: pd.Timestamp | None = None) -> pd.DataFrame:
+                   next_day: pd.Timestamp | None = None, gift: pd.Series | None = None) -> pd.DataFrame:
     idx = make_targets(data[name], next_day)
     targets = idx.index
     X = index_features(idx)
@@ -104,6 +104,15 @@ def build_features(name: str, data: dict[str, pd.DataFrame], flows: pd.DataFrame
         norm = flows / scale
         X["fii_net"], _ = asof_prior(targets, norm["fii_net"])
         X["dii_net"], _ = asof_prior(targets, norm["dii_net"])
+
+    # US rallied while crude also rose: positive only when both were up.
+    if "spx_ret1" in X and "brent_ret1" in X:
+        X["us_crude_conflict"] = np.minimum(X["spx_ret1"], X["brent_ret1"]).clip(lower=0)
+
+    # GIFT Nifty implied gap for the day itself (known before 09:15), from
+    # the gap log. Empty for days nobody logged.
+    if gift is not None and not gift.empty:
+        X["gift_gap"] = gift[~gift.index.duplicated(keep="last")].reindex(targets).values
 
     X["dow"] = targets.dayofweek.astype(float)
     return X
